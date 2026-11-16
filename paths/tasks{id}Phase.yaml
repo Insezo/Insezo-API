@@ -17,7 +17,7 @@ put:
           properties:
             phase:
               type: string
-              enum: [ wait_for_customer,wait_for_parts,wait_for_producer,wait_for_external_partner,wait_for_payment,payment_accepted ]
+              enum: [ confirm_task,wait_for_customer,wait_for_parts,wait_for_producer,wait_for_external_partner,wait_for_payment,payment_accepted ]
   responses:
     '204':
       description: No Content

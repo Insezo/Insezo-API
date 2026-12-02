@@ -1,0 +1,119 @@
+put:
+  summary: Set a new carry-in phase
+  description: >
+    Changes the phase of a carry-in. Only phases that are a plain status change
+    (and need no extra data) can be set through this endpoint.
+
+
+    - A carry-in with a finished phase cannot be assigned another phase.
+
+    - Setting the phase the carry-in already has is rejected with a `422`.
+
+    - `to_book_in` is only allowed when the "carry-in PostNL delivered → to book in"
+    module is enabled for your company.
+  tags:
+    - Carry-in
+  parameters:
+    - name: carryInId
+      in: path
+      required: true
+      description: The unique identifier of the carry-in (e.g., rsinse21112019-5ff1a5)
+      schema:
+        type: string
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - phase
+          properties:
+            phase:
+              type: string
+              description: The new phase of the carry-in (case insensitive)
+              enum:
+                - action
+                - wait_on_arrival
+                - to_book_in
+                - waiting_client
+                - send_to_producer
+                - waiting_customer
+                - issue
+                - interim_status
+                - cost_statement
+                - send_csm
+                - repair
+                - waiting_for_payment
+                - payment_confirmed
+                - in_storage
+                - ready_for_return
+        example:
+          phase: repair
+  responses:
+    '204':
+      description: No Content, the phase has been changed
+    '400':
+      description: >
+        Bad Request. Also returned when the carry-in does not exist
+        (`Unknown resource`) or when the phase could not be saved.
+      content:
+        application/json:
+          example:
+            status: 400
+            error:
+              message: Unknown resource
+    '401':
+      description: Unauthorized
+    '403':
+      description: The company may not view this carry-in
+      content:
+        application/json:
+          example:
+            status: 403
+            error:
+              message: Forbidden
+    '422':
+      description: >
+        Unprocessable Entity. The phase is missing or cannot be set through the API
+        (the response lists the `allowed` phases), the carry-in already has this phase,
+        the carry-in has a finished phase, or `to_book_in` is not enabled for your company.
+      content:
+        application/json:
+          examples:
+            phaseNotAllowed:
+              summary: Phase cannot be set through the API
+              value:
+                status: 422
+                error:
+                  message: 'Phase cannot be set through the API: cancelled'
+                  field: phase
+                  value: cancelled
+                  allowed:
+                    - action
+                    - wait_on_arrival
+                    - to_book_in
+                    - waiting_client
+                    - send_to_producer
+                    - waiting_customer
+                    - issue
+                    - interim_status
+                    - cost_statement
+                    - send_csm
+                    - repair
+                    - waiting_for_payment
+                    - payment_confirmed
+                    - in_storage
+                    - ready_for_return
+            samePhase:
+              summary: Carry-in already has this phase
+              value:
+                status: 422
+                error:
+                  message: Phase is already repair
+            finished:
+              summary: Carry-in is finished
+              value:
+                status: 422
+                error:
+                  message: Resource has a finished phase and cannot be assigned another phase

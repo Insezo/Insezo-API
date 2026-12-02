@@ -1,0 +1,136 @@
+type: object
+description: >
+  All fields are optional. Only the fields you send with a non-empty value are updated;
+  omitted or empty fields keep their current value (a field cannot be cleared through this endpoint).
+properties:
+  status:
+    type: string
+    description: >
+      New phase of the carry-in (case insensitive). Follows the same rules as
+      `PUT /carry-in/{carryInId}/phase`, except that sending the current phase is
+      allowed and does nothing, so you can resend the full object.
+      `to_book_in` is only allowed when the "carry-in PostNL delivered → to book in"
+      module is enabled for your company.
+    enum:
+      - action
+      - wait_on_arrival
+      - to_book_in
+      - waiting_client
+      - send_to_producer
+      - waiting_customer
+      - issue
+      - interim_status
+      - cost_statement
+      - send_csm
+      - repair
+      - waiting_for_payment
+      - payment_confirmed
+      - in_storage
+      - ready_for_return
+  returnType:
+    type: string
+    enum:
+      - sda
+      - mda
+      - sdac
+      - mdac
+      - sdad
+      - mdad
+  brand:
+    type: integer
+    description: >
+      Brand (company id) of the product. Defaults to your own company when you are a brand.
+      Required when you are a service company; the brand must be linked to your company.
+  salutation:
+    type: integer
+    minimum: 1
+    maximum: 4
+    description: mr/mrs, mr, mrs, company
+  firstName:
+    type: string
+    maxLength: 35
+  insertion:
+    type: string
+    maxLength: 10
+  lastName:
+    type: string
+    maxLength: 35
+  companyName:
+    type: string
+    maxLength: 60
+  country:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: ISO 3166-1 alpha-2 country code
+  language:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: Language code of the customer, e.g. `nl`
+  city:
+    type: string
+    maxLength: 40
+  zipcode:
+    type: string
+    maxLength: 10
+    description: Validated against the postal code format of `country`
+  streetName:
+    type: string
+    maxLength: 60
+  houseNumber:
+    type: string
+    maxLength: 10
+  houseNumberAddition:
+    type: string
+    maxLength: 10
+  email:
+    type: string
+    maxLength: 60
+  phone:
+    type: string
+    maxLength: 20
+  netcode:
+    type: string
+    maxLength: 3
+    description: Country calling code for `mobile`, e.g. `31`
+  mobile:
+    type: string
+    maxLength: 20
+  productNumber:
+    type: string
+    maxLength: 40
+    description: >
+      When the product number is known for the brand, the carry-in is linked to that product
+      and its product group. Otherwise it is stored as a free-text product.
+  productGroup:
+    type: string
+    description: >
+      Optional check only: the product group is always taken from the product. When supplied it
+      must match the group of `productNumber`, otherwise a `400 Unknown product group` is returned.
+  serialNumber:
+    type: string
+    maxLength: 40
+  purchaseDate:
+    type: string
+    format: date
+  purchasePlace:
+    type: string
+    maxLength: 40
+  warranty:
+    type: integer
+    description: Warranty id for the brand; an unknown id returns a `422`
+  complaint:
+    type: string
+    maxLength: 1500
+  repairAdvice:
+    type: string
+    maxLength: 500
+  reference:
+    type: array
+    items:
+      type: string
+      maxLength: 75
+  affiliateBrand:
+    type: string
+    maxLength: 20

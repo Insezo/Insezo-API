@@ -5,8 +5,8 @@ properties:
     enum:
     - sda
     - mda
-    - sdar
-    - mdar
+    - sdac
+    - mdac
     - sdad
     - mdad
   salutation:
@@ -65,7 +65,7 @@ properties:
     format: date
   complaint:
     type: string
-    maxLength: 500
+    maxLength: 1500
   repairAdvice:
     type: string
     maxLength: 500

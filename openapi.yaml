@@ -504,6 +504,101 @@ paths:
           description: Carry-in not found
         '401':
           description: Unauthorized
+    put:
+      summary: Update a carry-in
+      description: >
+        Updates the supplied fields of a carry-in. Only non-empty fields are changed.
+        The optional `status` field changes the phase of the carry-in; it is validated
+        before anything is saved, so an invalid status does not leave a half-applied update.
+      tags:
+        - Carry-in
+      parameters:
+        - name: carryInId
+          in: path
+          description: The unique identifier of the carry-in (e.g., rsinse21112019-5ff1a5)
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/carry-in-put-request.yaml
+            example:
+              status: repair
+              firstName: roel
+              lastName: aarnoudse
+              email: info@insezo.com
+              complaint: Device does not turn on
+      responses:
+        '200':
+          description: OK, the carry-in has been updated
+          content:
+            application/json:
+              example:
+                status: 200
+        '400':
+          description: >
+            Bad Request. Also returned when the carry-in does not exist (`Unknown resource`),
+            when `productGroup` does not match the product (`Unknown product group`),
+            when a service company does not supply `brand`, or when the phase could not be saved.
+          content:
+            application/json:
+              example:
+                status: 400
+                error:
+                  message: Unknown resource
+        '401':
+          description: Unauthorized, or the supplied `brand` is not allowed for your company
+        '403':
+          description: The company may not view this carry-in
+          content:
+            application/json:
+              example:
+                status: 403
+                error:
+                  message: Forbidden
+        '422':
+          description: >
+            Unprocessable Entity. A field failed validation (the response names the `field`),
+            `returnType` or `warranty` is unknown, or `status` cannot be set (not an allowed phase,
+            the carry-in is finished, or `to_book_in` is not enabled for your company).
+          content:
+            application/json:
+              examples:
+                statusNotAllowed:
+                  summary: Status cannot be set through the API
+                  value:
+                    status: 422
+                    error:
+                      message: 'Phase cannot be set through the API: cancelled'
+                      field: status
+                      value: cancelled
+                      allowed:
+                        - action
+                        - wait_on_arrival
+                        - to_book_in
+                        - waiting_client
+                        - send_to_producer
+                        - waiting_customer
+                        - issue
+                        - interim_status
+                        - cost_statement
+                        - send_csm
+                        - repair
+                        - waiting_for_payment
+                        - payment_confirmed
+                        - in_storage
+                        - ready_for_return
+                finished:
+                  summary: Carry-in is finished
+                  value:
+                    status: 422
+                    error:
+                      message: Resource has a finished phase and cannot be assigned another phase
+  /carry-in/{carryInId}/phase:
+    $ref: ./paths/carryIn{id}Phase.yaml
   /fulfilment:
     post:
       summary: Creates a new fulfilment task with the supplied data
